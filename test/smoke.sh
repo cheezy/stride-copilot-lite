@@ -1637,6 +1637,56 @@ else
 fi
 
 # ------------------------------------------------------------------
+# parent_goal: adding a task to a goal already in Stride (W3320)
+# ------------------------------------------------------------------
+
+echo ""
+echo "parent_goal contract (W3320)"
+
+# Every needle is looked for in the section, not the file, so a sentence that
+# drifts elsewhere cannot keep a check green.
+PG_CT="$REPO_ROOT/skills/stride-copilot-lite-create-task/SKILL.md"
+PG_CG="$REPO_ROOT/skills/stride-copilot-lite-create-goal/SKILL.md"
+PG_SECTION="$SANDBOX/parent-goal-section.txt"
+awk '/^## When the task belongs to a goal already in Stride$/{f=1;next} f && /^## /{exit} f' "$PG_CT" > "$PG_SECTION"
+PG_BULLET="$SANDBOX/parent-goal-create-goal.txt"
+grep -F -- '- **Never adds tasks to a goal already in Stride.**' "$PG_CG" > "$PG_BULLET" || true
+
+g417_has "the example sends the goal's identifier" "$PG_SECTION" '"parent_goal": "G12"'
+g417_has "a database id and parent_id are never sent" "$PG_SECTION" \
+    'never a database id, and never send `parent_id`'
+g417_has "the goal is looked for only on the token's board" "$PG_SECTION" \
+    "only on the board the submitter's token belongs to"
+g417_has "the goal must be open" "$PG_SECTION" \
+    'not archived, not Done, and not waiting for its `after_goal` result'
+g417_has "the assignee is not inherited" "$PG_SECTION" "assignee is not inherited"
+g417_has "a refused value creates nothing" "$PG_SECTION" \
+    '`422` under `errors.parent_goal`, and nothing is created'
+assert_eq "the table has one row per refusal reason" \
+  "$(grep '^| ' "$PG_SECTION" | grep -vc '^| The value ')" "7"
+g417_has "a null parent_id in the response is explained" "$PG_SECTION" \
+    'Check `parent_id` in the `201` response'
+
+# Both skills state the limits that remain, so neither can be read alone as
+# saying that a task can be moved or deleted.
+g417_has "create-task says an existing task cannot be moved" "$PG_SECTION" \
+    "existing task cannot be moved to another goal through the API"
+g417_has "create-task says no endpoint deletes a task" "$PG_SECTION" \
+    "no endpoint deletes a task"
+g417_has "create-goal says a task cannot be moved or deleted" "$PG_BULLET" \
+    "cannot move an existing task to another goal or delete one"
+g417_has "create-goal sends later work through parent_goal" "$PG_BULLET" \
+    'submitted with `parent_goal` set to that goal'
+g417_has "create-goal names the section by its heading" "$PG_BULLET" \
+    '"When the task belongs to a goal already in Stride" in `stride-copilot-lite-create-task`'
+
+# The field is for the submitter. It must never enter the task template.
+assert_eq "the task template carries no parent_goal" \
+  "$(awk '/^```markdown$/{f=1;next} /^```$/{f=0} f' "$PG_CT" "$PG_CG" | grep -c 'parent_goal')" "0"
+assert_eq "the decomposer recommends no sub-goal" \
+  "$(grep -ci 'sub-goal' "$REPO_ROOT/agents/create-decomposer.agent.md")" "0"
+
+# ------------------------------------------------------------------
 # Release surface: documented counts vs actual files (W2032)
 # ------------------------------------------------------------------
 #

@@ -172,6 +172,8 @@ docs/implementation/IMPLEMENTED/<slug>/ where the goal moves when every task is 
 
 Nothing is deleted and nothing is overwritten: a name collision resolves to `<slug>-2`, `<slug>-3` and so on.
 
+The files follow the Stride goal and task fields, so you can submit them to a Stride board yourself later. A task that belongs to a goal already on the board also needs `parent_goal` in its create request; "When the task belongs to a goal already in Stride" in `skills/stride-copilot-lite-create-task/SKILL.md` has the rules.
+
 ## What this plugin does not do
 
 - **No network calls.** No API client, no telemetry, no update check. The only thing that can reach the network is a command you wrote in `.stride_lite.md`.
