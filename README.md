@@ -75,7 +75,7 @@ Activation phrases (intent + path):
 - "Resume the add-notifications goal at docs/implementation/PENDING/add-notifications/."
 - "Process all tasks in docs/implementation/PENDING/<slug>/."
 
-The workflow iterates each `taskN.md` in numeric order: select-next → `## before_task` hook → dispatch `stride-copilot-lite:task-explorer` → implement → `## after_task` hook → dispatch `stride-copilot-lite:task-reviewer` → review-loop (ceiling: two rounds, clamped) → append `## Completion Summary` → next task. On the final task it also writes the goal-level `## Completion Summary` to `goal.md`, fires `## after_goal`, and moves the directory from `PENDING/` to `IMPLEMENTED/`.
+The workflow iterates each `taskN.md` in numeric order: select-next → `## before_task` hook → dispatch `stride-copilot-lite:task-explorer` → implement → `## after_task` hook → dispatch `stride-copilot-lite:task-reviewer` → review-loop (ceiling: two rounds, clamped; the second runs only when a fix changed code, or round one reported a `critical`, a security finding or an escalation) → append `## Completion Summary` → next task. On the final task it also writes the goal-level `## Completion Summary` to `goal.md`, fires `## after_goal`, and moves the directory from `PENDING/` to `IMPLEMENTED/`.
 
 **The loop scales to the task.** A one-line fix should not pay two subagent dispatches and two hook runs, so a decision matrix reads each task's complexity and its `## Key files` count and picks a branch:
 

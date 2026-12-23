@@ -23,6 +23,16 @@ through the API. The README points to the create-task section.
 This plugin still sends nothing. No flag, no template section and no request was
 added. No canon entry changed. `test/smoke.sh` checks the text.
 
+### Changed — round two of a review must be earned (a port of stride W2252)
+
+The workflow ran a second review after every refused first one, even when the
+fixes touched only documentation, comments or tests. Round two now runs only when
+a fix changed a code path, or round one reported a `critical`, a security finding
+at any severity or a Step 6a or 6c escalation, or its report could not be read as
+JSON. Otherwise the fixes are recorded in the Completion Summary and the task
+completes on round one's review. The two-round ceiling and its carve-outs are
+unchanged. The `review-round-cap` canon anchor moves from v1 to v2.
+
 ### Fixed — the decomposer no longer recommends a sub-goal (W3320)
 
 `agents/create-decomposer.agent.md` recommended a "sub-goal" for oversized work in

@@ -1083,7 +1083,35 @@ g417_has "the clamp is performed by a step, not just described" "$WF" \
 g417_has "the clamp names the min it applies" "$WF" \
   "min(max_review_iterations, 2)"
 assert_eq "the ceiling carries its canon anchor exactly once" \
-  "$(grep -c 'canon:review-round-cap v1' "$WF")" "1"
+  "$(grep -c 'canon:review-round-cap v2' "$WF")" "1"
+
+# --- Round two is earned, never automatic (canon v2) ---------------
+g417_has "round two has to be earned" "$WF" \
+  "**Round two must be earned.**"
+g417_has "a code-path fix earns round two" "$WF" \
+  "a fix changed a **code path**, as defined below;"
+g417_has "a critical earns round two" "$WF" \
+  "round one reported a \`critical\`;"
+g417_has "a security finding earns round two by category or subject" "$WF" \
+  "round one reported a security finding at any severity, by its \`category\` or by its subject;"
+g417_has "a standing escalation earns round two" "$WF" \
+  "a Step 6a or Step 6c escalation is standing;"
+g417_has "a report that cannot be judged earns round two" "$WF" \
+  "the report was prose-only, or its \`issues[]\` was absent or empty"
+g417_has "doubt runs round two" "$WF" \
+  "If you cannot tell whether one applies, run round two."
+g417_has "without a trigger the task completes on round one" "$WF" \
+  "**With none of them, there is no round two.** Go to Step 8 on round one's report"
+g417_has "an unsure path counts as code" "$WF" \
+  "A path that fits none of them, or that you are unsure of, is code."
+g417_has "the hooks file counts as code" "$WF" \
+  "So is the hooks file, \`.stride_lite.md\`, although it is markdown"
+g417_has "the loop-back asks whether round two is earned" "$WF" \
+  "**If round two is earned**, re-run Steps 6,"
+g417_has "the completion conditions name the third ending" "$WF" \
+  "one of the three sanctioned non-approval termini"
+g417_has "a fix with no second review is recorded" "$WF" \
+  "**and any fixed without a second review**, marked as fixed"
 
 # --- The four-way ceiling disposition ------------------------------
 g417_has "the ceiling records important and minor findings" "$WF" \
