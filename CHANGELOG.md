@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## [Unreleased]
+## [0.10.0] - 2026-12-23
 
 ### Added — `parent_goal`: add a task to a goal already in Stride (W3320, a port of stride W3313)
 
